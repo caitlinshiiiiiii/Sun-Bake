@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sun-Scan / Solar Dehydrator Companion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@400;500;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --black:#1A1410;
+    --brown:#3D2B1F;
+    --brown-light:#4F3A2A;
+    --orange:#E8772E;
+    --orange-deep:#C85A1E;
+    --yellow:#F2B632;
+    --yellow-soft:#F7CB66;
+    --red:#D94A38;
+    --red-deep:#B6392A;
+    --blue:#4FB3D9;
+    --pink:#FF4FA3;
+    --cream:#FBF1DF;
+    --cream-dim:#D9C6A3;
+    --line:rgba(255,255,255,0.1);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--black);
+    background-image:
+      radial-gradient(ellipse at top, rgba(232,119,46,0.10), transparent 60%),
+      radial-gradient(ellipse at bottom right, rgba(255,79,163,0.05), transparent 55%);
+    color:var(--cream);
+    font-family:'Nunito', sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono{font-family:'JetBrains Mono', monospace;}
+  .display{font-family:'Archivo Black', sans-serif;}
+
+  a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible{
+    outline:3px solid var(--orange);
+    outline-offset:2px;
+  }
+
+  .sun-rule{
+    height:6px;
+    background:linear-gradient(90deg, var(--yellow), var(--orange), var(--pink));
+  }
+
+  header.hero{
+    padding:50px 24px 36px;
+    max-width:1080px;
+    margin:0 auto;
+  }
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    letter-spacing:0.16em;
+    text-transform:uppercase;
+    font-size:12px;
+    color:var(--orange);
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:16px;
+  }
+  .eyebrow::before{
+    content:"";
+    width:8px;height:8px;
+    border-radius:50%;
+    background:var(--yellow);
+    box-shadow:0 0 10px var(--yellow);
+    animation:pulse 2.2s ease-in-out infinite;
+  }
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.4;}}
+  h1.title{
+    font-family:'Archivo Black', sans-serif;
+    font-size:clamp(2.3rem, 6vw, 4.2rem);
+    line-height:0.98;
+    margin:0 0 16px;
+    color:var(--cream);
+    text-transform:uppercase;
+  }
+  h1.title span{
+    background:linear-gradient(90deg, var(--yellow), var(--orange));
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+  }
+  .subtitle{
+    font-size:clamp(1rem, 1.6vw, 1.1rem);
+    color:var(--cream-dim);
+    max-width:600px;
+    line-height:1.55;
+  }
+
+  nav.toc{
+    max-width:1080px;
+    margin:0 auto 8px;
+    padding:0 24px;
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+  nav.toc a{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11.5px;
+    letter-spacing:0.04em;
+    text-transform:uppercase;
+    color:var(--cream-dim);
+    text-decoration:none;
+    border:1px solid var(--line);
+    padding:8px 14px;
+    border-radius:20px;
+    transition:border-color .2s, color .2s, background .2s;
+  }
+  nav.toc a:hover{border-color:var(--orange); color:var(--orange); background:rgba(232,119,46,0.08);}
+
+  .panel{
+    max-width:1080px;
+    margin:44px auto;
+    padding:0 24px;
+  }
+  .panel-frame{
+    border:1px solid var(--line);
+    border-radius:20px;
+    background:linear-gradient(165deg, var(--brown), var(--brown-light));
+    position:relative;
+    padding:32px 26px 28px;
+    box-shadow: 0 20px 50px -28px rgba(0,0,0,0.8);
+    overflow:hidden;
+  }
+  .panel-label{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--orange);
+    margin-bottom:6px;
+    display:block;
+  }
+  .panel h2{
+    font-family:'Archivo Black', sans-serif;
+    font-size:clamp(1.5rem, 3vw, 2rem);
+    text-transform:uppercase;
+    margin:0 0 10px;
+    color:var(--cream);
+  }
+  .panel-desc{
+    color:var(--cream-dim);
+    font-size:0.95rem;
+    max-width:620px;
+    line-height:1.6;
+    margin-bottom:24px;
+  }
+
+  .btn{
+    font-family:'Nunito', sans-serif;
+    font-weight:800;
+    font-size:13px;
+    letter-spacing:0.02em;
+    text-transform:uppercase;
+    background:var(--orange);
+    color:var(--black);
+    border:none;
+    padding:12px 20px;
+    border-radius:24px;
+    cursor:pointer;
+    transition:transform .12s ease, box-shadow .12s ease, background .15s;
+  }
+  .btn:hover{background:var(--yellow); box-shadow:0 4px 16px -4px rgba(242,182,50,0.5);}
+  .btn:active{transform:translateY(1px) scale(0.99);}
+  .btn:disabled{opacity:0.5; cursor:not-allowed;}
+
+  /* ===================================================== */
+  /* FEATURE 1 — SUN-SCAN SAFETY MAP                        */
+  /* ===================================================== */
+  .search-row{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-bottom:20px;
+  }
+  .search-row input[type="text"]{
+    flex:1;
+    min-width:200px;
+    background:rgba(0,0,0,0.25);
+    border:1px solid var(--line);
+    color:var(--cream);
+    font-family:'Nunito', sans-serif;
+    font-size:14px;
+    padding:12px 16px;
+    border-radius:24px;
+  }
+  .search-row input[type="text"]:focus{border-color:var(--orange);}
+  .loading-line{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11.5px;
+    color:var(--cream-dim);
+  }
+
+  .map-scene{
+    position:relative;
+    border-radius:16px;
+    overflow:hidden;
+    height:280px;
+    border:1px solid var(--line);
+    transition:background 0.8s ease;
+    background:linear-gradient(180deg, #F2B632 0%, #F7CB66 55%, #E8772E 100%);
+  }
+  .map-scene.cloudy{background:linear-gradient(180deg, #8a9aa3 0%, #6e7c84 55%, #5a6970 100%);}
+  .map-scene.rainy{background:linear-gradient(180deg, #4a5b66 0%, #38474f 55%, #2b3840 100%);}
+  .map-scene.stormy{background:linear-gradient(180deg, #2b2630 0%, #221d28 55%, #18141c 100%);}
+
+  .sky-layer{position:absolute; inset:0; overflow:hidden;}
+  .sun-icon{
+    position:absolute;
+    top:24px; left:50%;
+    width:64px; height:64px;
+    border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #FFE9A8, var(--yellow) 70%);
+    box-shadow:0 0 40px 10px rgba(247,203,102,0.6);
+    transform:translateX(-50%);
+    transition:opacity 0.6s ease;
+  }
+  .cloud-shape{
+    position:absolute;
+    background:rgba(255,255,255,0.85);
+    border-radius:50px;
+    opacity:0;
+    transition:opacity 0.6s ease;
+  }
+  .map-scene.cloudy .cloud-shape, .map-scene.rainy .cloud-shape, .map-scene.stormy .cloud-shape{opacity:0.9;}
+  .map-scene.stormy .cloud-shape{background:rgba(60,55,65,0.9);}
+  .cloud-1{width:120px; height:38px; top:30px; left:10%;}
+  .cloud-2{width:90px; height:30px; top:50px; left:55%;}
+  .cloud-3{width:140px; height:42px; top:20px; left:35%;}
+
+  .rain-layer{position:absolute; inset:0; opacity:0; transition:opacity 0.5s ease; pointer-events:none;}
+  .map-scene.rainy .rain-layer, .map-scene.stormy .rain-layer{opacity:1;}
+  .raindrop{
+    position:absolute;
+    width:2px; height:14px;
+    background:rgba(180,210,230,0.7);
+    border-radius:2px;
+    animation:fall 0.9s linear infinite;
+  }
+  @keyframes fall{
+    0%{transform:translateY(-20px);}
+    100%{transform:translateY(280px);}
+  }
+  .lightning{
+    position:absolute; inset:0;
+    background:rgba(255,255,255,0.5);
+    opacity:0;
+    pointer-events:none;
+  }
+  .map-scene.stormy .lightning{animation:flash 3.2s ease-in-out infinite;}
+  @keyframes flash{
+    0%, 92%, 100%{opacity:0;}
+    93%{opacity:0.8;}
+    94%{opacity:0.1;}
+    95%{opacity:0.6;}
+    96%{opacity:0;}
+  }
+
+  .zone-pin{
+    position:absolute;
+    bottom:28px; left:50%;
+    transform:translateX(-50%);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:8px;
+  }
+  .pin-badge{
+    width:72px; height:72px;
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size:34px;
+    border:4px solid rgba(255,255,255,0.9);
+    box-shadow:0 8px 24px -6px rgba(0,0,0,0.5);
+    transition:background 0.5s ease, box-shadow 0.5s ease;
+    animation:bob 2.4s ease-in-out infinite;
+  }
+  @keyframes bob{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
+  .pin-badge.go{background:var(--yellow); box-shadow:0 0 28px 6px rgba(242,182,50,0.6), 0 8px 24px -6px rgba(0,0,0,0.5);}
+  .pin-badge.nogo{background:var(--red); box-shadow:0 0 28px 6px rgba(217,74,56,0.6), 0 8px 24px -6px rgba(0,0,0,0.5);}
+  .pin-label{
+    font-family:'Archivo Black', sans-serif;
+    font-size:0.95rem;
+    color:#fff;
+    text-shadow:0 2px 6px rgba(0,0,0,0.5);
+    text-transform:uppercase;
+    background:rgba(0,0,0,0.35);
+    padding:4px 14px;
+    border-radius:14px;
+  }
+  .place-tag{
+    position:absolute;
+    top:16px; left:16px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    color:rgba(0,0,0,0.55);
+    background:rgba(255,255,255,0.5);
+    padding:5px 10px;
+    border-radius:12px;
+  }
+
+  .zone-readout{
+    margin-top:20px;
+    display:grid;
+    grid-template-columns:1fr;
+    gap:14px;
+  }
+  @media(min-width:680px){.zone-readout{grid-template-columns:repeat(3,1fr);}}
+  .zone-stat{
+    background:rgba(0,0,0,0.22);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:14px 16px;
+  }
+  .zone-stat .lbl{
+    font-family:'JetBrains Mono', monospace;
+    font-size:10px;
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+    color:var(--cream-dim);
+    margin-bottom:5px;
+  }
+  .zone-stat .num{
+    font-family:'Archivo Black', sans-serif;
+    font-size:1.3rem;
+    color:var(--cream);
+  }
+  .advisory-banner{
+    margin-top:18px;
+    padding:16px 18px;
+    border-radius:14px;
+    font-size:0.95rem;
+    line-height:1.55;
+    display:flex;
+    align-items:flex-start;
+    gap:12px;
+  }
+  .advisory-banner.go{background:rgba(242,182,50,0.12); border:1px solid var(--yellow);}
+  .advisory-banner.nogo{background:rgba(217,74,56,0.12); border:1px solid var(--red);}
+  .advisory-banner .icon{font-size:1.5rem; flex-shrink:0;}
+  .advisory-banner b{color:var(--yellow);}
+  .advisory-banner.nogo b{color:#ff8a78;}
+
+  /* ===================================================== */
+  /* FEATURE 2 — DEHYDRATION COUNTDOWN WHEEL                */
+  /* ===================================================== */
+  .fruit-tabs{
+    display:flex;
+    gap:10px;
+    margin-bottom:26px;
+    flex-wrap:wrap;
+  }
+  .fruit-tab{
+    font-family:'Nunito', sans-serif;
+    font-weight:700;
+    font-size:14px;
+    padding:10px 18px;
+    border-radius:24px;
+    border:2px solid var(--line);
+    background:rgba(0,0,0,0.18);
+    color:var(--cream-dim);
+    cursor:pointer;
+    transition:all 0.15s;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .fruit-tab .emoji{font-size:1.3rem;}
+  .fruit-tab:hover{border-color:var(--pink);}
+  .fruit-tab.active{
+    background:var(--pink);
+    border-color:var(--pink);
+    color:#fff;
+    box-shadow:0 4px 16px -4px rgba(255,79,163,0.5);
+  }
+
+  .wheel-layout{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:28px;
+    align-items:center;
+  }
+  @media(min-width:700px){.wheel-layout{grid-template-columns:auto 1fr;}}
+
+  .wheel-wrap{
+    position:relative;
+    width:240px; height:240px;
+    margin:0 auto;
+  }
+  .wheel-center{
+    position:absolute;
+    inset:0;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+  }
+  .wheel-time{
+    font-family:'Archivo Black', sans-serif;
+    font-size:2.1rem;
+    color:var(--orange);
+    line-height:1;
+  }
+  .wheel-sub{
+    font-family:'JetBrains Mono', monospace;
+    font-size:10.5px;
+    color:var(--cream-dim);
+    text-transform:uppercase;
+    margin-top:6px;
+    letter-spacing:0.05em;
+  }
+  .wheel-pct{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    color:var(--pink);
+    margin-top:4px;
+    font-weight:700;
+  }
+
+  .wheel-controls{
+    display:flex;
+    gap:10px;
+    margin-top:24px;
+    flex-wrap:wrap;
+  }
+  .btn.secondary{
+    background:transparent;
+    color:var(--cream-dim);
+    border:2px solid var(--line);
+  }
+  .btn.secondary:hover{color:var(--cream); border-color:var(--cream-dim); background:rgba(255,255,255,0.04);}
+
+  .wheel-side-card{
+    background:rgba(0,0,0,0.2);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:20px 22px;
+  }
+  .wheel-side-card .row{
+    display:flex;
+    justify-content:space-between;
+    padding:9px 0;
+    border-bottom:1px dashed var(--line);
+    font-size:0.9rem;
+  }
+  .wheel-side-card .row:last-of-type{border-bottom:none;}
+  .wheel-side-card .row .k{color:var(--cream-dim);}
+  .wheel-side-card .row .v{font-family:'JetBrains Mono', monospace; color:var(--cream);}
+  .wheel-side-card .tip{
+    margin-top:16px;
+    padding:12px 14px;
+    background:rgba(255,79,163,0.08);
+    border-left:3px solid var(--pink);
+    border-radius:8px;
+    font-size:0.86rem;
+    line-height:1.5;
+  }
+
+  /* ===================================================== */
+  /* FEATURE 3 — PREDICT-A-ROT SIMULATOR                    */
+  /* ===================================================== */
+  .rot-stage{
+    background:rgba(0,0,0,0.22);
+    border:1px solid var(--line);
+    border-radius:16px;
+    height:220px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+    overflow:hidden;
+    margin-bottom:24px;
+  }
+  .rot-fruit{
+    font-size:5rem;
+    transition:filter 0.3s ease;
+    position:relative;
+    z-index:2;
+  }
+  .mold-monster{
+    position:absolute;
+    font-size:3rem;
+    opacity:0;
+    transition:opacity 0.4s ease, transform 0.4s ease;
+    z-index:3;
+    filter:drop-shadow(0 4px 8px rgba(0,0,0,0.4));
+  }
+  .mold-1{bottom:30px; left:30%; transform:scale(0.6) rotate(-10deg);}
+  .mold-2{bottom:24px; right:28%; transform:scale(0.5) rotate(12deg);}
+  .mold-3{top:30px; right:24%; transform:scale(0.7) rotate(-6deg);}
+  .rot-bg-tint{
+    position:absolute; inset:0;
+    background:rgba(217,74,56,0);
+    transition:background 0.4s ease;
+    z-index:1;
+  }
+  .rot-status-tag{
+    position:absolute;
+    top:14px; left:14px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    text-transform:uppercase;
+    padding:6px 12px;
+    border-radius:14px;
+    background:rgba(0,0,0,0.3);
+    color:var(--cream);
+    z-index:4;
+  }
+  .rot-slider-wrap{margin-bottom:18px;}
+  .rot-slider-labels{
+    display:flex;
+    justify-content:space-between;
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    text-transform:uppercase;
+    margin-bottom:8px;
+  }
+  .rot-slider-labels .left{color:var(--yellow);}
+  .rot-slider-labels .right{color:var(--red);}
+  input[type="range"]#rotSlider{
+    width:100%;
+    height:10px;
+    border-radius:6px;
+    background:linear-gradient(90deg, var(--yellow), var(--orange), var(--red));
+    outline:none;
+    appearance:none;
+    cursor:pointer;
+  }
+  input[type="range"]#rotSlider::-webkit-slider-thumb{
+    appearance:none;
+    width:28px; height:28px;
+    border-radius:50%;
+    background:#fff;
+    border:4px solid var(--brown);
+    box-shadow:0 2px 8px rgba(0,0,0,0.4);
+    cursor:pointer;
+  }
+  input[type="range"]#rotSlider::-moz-range-thumb{
+    width:28px; height:28px;
+    border-radius:50%;
+    background:#fff;
+    border:4px solid var(--brown);
+    cursor:pointer;
+  }
+  .rot-readout{
+    text-align:center;
+    margin-top:6px;
+  }
+  .rot-readout .pct{
+    font-family:'Archivo Black', sans-serif;
+    font-size:1.6rem;
+  }
+  .rot-readout .msg{
+    font-size:0.9rem;
+    color:var(--cream-dim);
+    margin-top:4px;
+    line-height:1.5;
+  }
+
+  /* ===================================================== */
+  /* FEATURE 4 — LIVE AIRFLOW GAUGE                         */
+  /* ===================================================== */
+  .gauge-layout{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:24px;
+    align-items:center;
+  }
+  @media(min-width:700px){.gauge-layout{grid-template-columns:auto 1fr;}}
+  .gauge-wrap{
+    width:200px; height:200px;
+    margin:0 auto;
+    position:relative;
+  }
+  .fan-blade-svg{
+    width:100%; height:100%;
+    filter:drop-shadow(0 0 16px rgba(79,179,217,0.4));
+  }
+  .gauge-readout-card{
+    background:rgba(0,0,0,0.2);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:20px 22px;
+  }
+  .gauge-speed-big{
+    font-family:'Archivo Black', sans-serif;
+    font-size:2rem;
+    color:var(--blue);
+    line-height:1;
+    margin-bottom:4px;
+  }
+  .gauge-speed-sub{
+    font-family:'JetBrains Mono', monospace;
+    font-size:10.5px;
+    color:var(--cream-dim);
+    text-transform:uppercase;
+    margin-bottom:18px;
+    letter-spacing:0.05em;
+  }
+  .gauge-bar-wrap{margin-top:10px;}
+  .gauge-bar-label{
+    display:flex;
+    justify-content:space-between;
+    font-family:'JetBrains Mono', monospace;
+    font-size:10px;
+    color:var(--cream-dim);
+    text-transform:uppercase;
+    margin-bottom:6px;
+  }
+  .gauge-bar{
+    height:12px;
+    border-radius:6px;
+    background:rgba(0,0,0,0.3);
+    overflow:hidden;
+  }
+  .gauge-bar-fill{
+    height:100%;
+    background:linear-gradient(90deg, var(--blue), #8fdcf5);
+    border-radius:6px;
+    transition:width 0.4s ease;
+  }
+  .gauge-note{
+    margin-top:16px;
+    padding:12px 14px;
+    background:rgba(79,179,217,0.1);
+    border-left:3px solid var(--blue);
+    border-radius:8px;
+    font-size:0.86rem;
+    line-height:1.5;
+  }
+
+  footer{
+    max-width:1080px;
+    margin:60px auto 40px;
+    padding:24px 24px 0;
+    border-top:1px solid var(--line);
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    color:#6b5d4a;
+    line-height:1.7;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.01ms !important; transition-duration:0.01ms !important;}
+  }
+</style>
+</head>
+<body>
+
+<div class="sun-rule"></div>
+
+<header class="hero">
+  <div class="eyebrow">Sun-Scan Companion · Live Demo</div>
+  <h1 class="title">Sun-Scan<br><span>Field Companion</span></h1>
+  <p class="subtitle">Scan your zone, time your batch, and learn why moisture is the enemy — your interactive guide to running the solar dehydrator.</p>
+</header>
+
+<nav class="toc">
+  <a href="#feature1">🗺️ Sun-Scan Map</a>
+  <a href="#feature2">⏱️ Countdown Wheel</a>
+  <a href="#feature3">🔮 Predict-A-Rot</a>
+  <a href="#feature4">🌬️ Airflow Gauge</a>
+</nav>
+
+<!-- ===================================================== -->
+<!-- FEATURE 1 — SUN-SCAN SAFETY MAP                         -->
+<!-- ===================================================== -->
+<section class="panel" id="feature1">
+  <div class="panel-frame">
+    <span class="panel-label">Step 1 / Check Your Zone</span>
+    <h2>Sun-Scan Safety Map</h2>
+    <p class="panel-desc">Type your location to scan today's conditions. We'll flag it as a GO or NO-GO zone for starting a batch.</p>
+
+    <div class="search-row">
+      <input type="text" id="locationInput" placeholder="Type a location, e.g. Puchong, Kuala Lumpur..." aria-label="Location search">
+      <button class="btn" id="scanBtn">🔍 Scan zone</button>
+    </div>
+    <p class="loading-line" id="scanLoadingLine"></p>
+
+    <div class="map-scene" id="mapScene">
+      <div class="place-tag" id="placeTag">Tap "Scan zone" to begin</div>
+      <div class="sky-layer">
+        <div class="sun-icon" id="sunIcon"></div>
+        <div class="cloud-shape cloud-1"></div>
+        <div class="cloud-shape cloud-2"></div>
+        <div class="cloud-shape cloud-3"></div>
+      </div>
+      <div class="rain-layer" id="rainLayer"></div>
+      <div class="lightning"></div>
+      <div class="zone-pin" id="zonePin" style="display:none;">
+        <div class="pin-badge" id="pinBadge">☀️</div>
+        <div class="pin-label" id="pinLabel">GO ZONE</div>
+      </div>
+    </div>
+
+    <div class="zone-readout" id="zoneReadout" style="display:none;">
+      <div class="zone-stat"><div class="lbl">Temperature</div><div class="num" id="statTemp">—</div></div>
+      <div class="zone-stat"><div class="lbl">Humidity</div><div class="num" id="statHumidity">—</div></div>
+      <div class="zone-stat"><div class="lbl">Cloud cover</div><div class="num" id="statCloud">—</div></div>
+    </div>
+
+    <div class="advisory-banner go" id="advisoryBanner" style="display:none;">
+      <div class="icon" id="advisoryIcon">☀️</div>
+      <div id="advisoryText">Scan a location to see today's advisory.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== -->
+<!-- FEATURE 2 — DEHYDRATION COUNTDOWN WHEEL                 -->
+<!-- ===================================================== -->
+<section class="panel" id="feature2">
+  <div class="panel-frame">
+    <span class="panel-label">Step 2 / Time Your Batch</span>
+    <h2>Dehydration Countdown Wheel</h2>
+    <p class="panel-desc">Pick your crop and watch the countdown. Drying time stretches a bit if your scanned zone was humid — physics doesn't care what your schedule says.</p>
+
+    <div class="fruit-tabs" id="fruitTabs">
+      <button class="fruit-tab active" data-fruit="strawberry"><span class="emoji">🍓</span> Strawberry</button>
+      <button class="fruit-tab" data-fruit="banana"><span class="emoji">🍌</span> Banana</button>
+      <button class="fruit-tab" data-fruit="ginger"><span class="emoji">🫚</span> Ginger</button>
+    </div>
+
+    <div class="wheel-layout">
+      <div class="wheel-wrap">
+        <svg width="240" height="240" viewBox="0 0 240 240" style="transform:rotate(-90deg);">
+          <circle cx="120" cy="120" r="104" fill="none" stroke="rgba(0,0,0,0.3)" stroke-width="16"/>
+          <circle id="progressRing" cx="120" cy="120" r="104" fill="none" stroke="#FF4FA3" stroke-width="16"
+            stroke-linecap="round" stroke-dasharray="653.45" stroke-dashoffset="653.45"/>
+        </svg>
+        <div class="wheel-center">
+          <div class="wheel-time" id="wheelTime">3.5h</div>
+          <div class="wheel-sub" id="wheelCropLabel">Strawberry</div>
+          <div class="wheel-pct" id="wheelPct">0% dried</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="wheel-controls">
+          <button class="btn" id="startTimerBtn">▶ Start countdown</button>
+          <button class="btn secondary" id="resetTimerBtn">Reset</button>
+        </div>
+
+        <div class="wheel-side-card" style="margin-top:20px;">
+          <div class="row"><span class="k">Base drying time</span><span class="v" id="baseTimeVal">3.5 hrs</span></div>
+          <div class="row"><span class="k">Zone adjustment</span><span class="v" id="zoneAdjustVal">No scan yet</span></div>
+          <div class="row"><span class="k">Adjusted estimate</span><span class="v" id="adjustedTimeVal">3.5 hrs</span></div>
+          <div class="row"><span class="k">Moisture escaped</span><span class="v" id="moistureEscapedVal">0%</span></div>
+          <div class="tip" id="wheelTip">Strawberries are mostly water — that's why they shrink so dramatically as they dry.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== -->
+<!-- FEATURE 3 — PREDICT-A-ROT SIMULATOR                     -->
+<!-- ===================================================== -->
+<section class="panel" id="feature3">
+  <div class="panel-frame">
+    <span class="panel-label">Step 3 / Learn Why It Matters</span>
+    <h2>Predict-A-Rot Simulator</h2>
+    <p class="panel-desc">Drag the slider to simulate humidity. Watch what happens to fruit when moisture isn't removed — this is exactly what the dehydrator prevents.</p>
+
+    <div class="rot-stage">
+      <div class="rot-status-tag" id="rotStatusTag">FRESH</div>
+      <div class="rot-bg-tint" id="rotBgTint"></div>
+      <div class="rot-fruit" id="rotFruit">🍓</div>
+      <div class="mold-monster mold-1" id="mold1">👾</div>
+      <div class="mold-monster mold-2" id="mold2">👾</div>
+      <div class="mold-monster mold-3" id="mold3">👾</div>
+    </div>
+
+    <div class="rot-slider-wrap">
+      <div class="rot-slider-labels"><span class="left">☀️ Dry &amp; safe</span><span class="right">🌧️ Humid &amp; rotting</span></div>
+      <input type="range" id="rotSlider" min="0" max="100" value="0">
+    </div>
+
+    <div class="rot-readout">
+      <div class="pct" id="rotPct" style="color:var(--yellow);">0% humidity exposure</div>
+      <div class="msg" id="rotMsg">Perfectly preserved. No moisture, nothing for mold to grow on.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== -->
+<!-- FEATURE 4 — LIVE AIRFLOW GAUGE                          -->
+<!-- ===================================================== -->
+<section class="panel" id="feature4">
+  <div class="panel-frame">
+    <span class="panel-label">Step 4 / Monitor The Fan</span>
+    <h2>Live Airflow Gauge</h2>
+    <p class="panel-desc">Tracks the solar fan clearing damp air out of the box. Speed reacts to the humidity from your last Sun-Scan — the wetter the air, the harder it works.</p>
+
+    <div class="gauge-layout">
+      <div class="gauge-wrap">
+        <svg class="fan-blade-svg" id="fanSvg" viewBox="0 0 200 200">
+          <circle cx="100" cy="100" r="92" fill="rgba(0,0,0,0.25)" stroke="#4FB3D9" stroke-width="3"/>
+          <g id="fanBladeGroup" transform-origin="100 100">
+            <ellipse cx="100" cy="50" rx="14" ry="34" fill="#4FB3D9" opacity="0.9"/>
+            <ellipse cx="150" cy="100" rx="34" ry="14" fill="#4FB3D9" opacity="0.9"/>
+            <ellipse cx="100" cy="150" rx="14" ry="34" fill="#4FB3D9" opacity="0.9"/>
+            <ellipse cx="50" cy="100" rx="34" ry="14" fill="#4FB3D9" opacity="0.9"/>
+          </g>
+          <circle cx="100" cy="100" r="14" fill="#1A1410" stroke="#4FB3D9" stroke-width="3"/>
+        </svg>
+      </div>
+
+      <div class="gauge-readout-card">
+        <div class="gauge-speed-big" id="fanSpeedBig">Standby</div>
+        <div class="gauge-speed-sub">current fan speed</div>
+
+        <div class="gauge-bar-wrap">
+          <div class="gauge-bar-label"><span>Airflow output</span><span id="fanPctLabel">0%</span></div>
+          <div class="gauge-bar"><div class="gauge-bar-fill" id="fanBarFill" style="width:0%;"></div></div>
+        </div>
+
+        <div class="gauge-note" id="fanNote">Run a Sun-Scan above to see live fan speed react to humidity.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  SUN-SCAN FIELD COMPANION — built for a solar dehydrator project.<br>
+  Weather data: Open-Meteo (live, no API key required). Drying times based on field-tested batches: Strawberry ~3.5h, Banana ~2.5h, Ginger ~2h. Visuals simplified for teaching.
+</footer>
+
+<script>
+/* ============================================================
+   SHARED STATE
+   ============================================================ */
+const SunScanState = {
+  humidity: null,
+  cloudCover: null,
+  temp: null,
+  zone: null // 'go' | 'nogo'
+};
+
+/* ============================================================
+   FEATURE 1 — SUN-SCAN SAFETY MAP
+   ============================================================ */
+(function(){
+  const locationInput = document.getElementById('locationInput');
+  const scanBtn = document.getElementById('scanBtn');
+  const loadingLine = document.getElementById('scanLoadingLine');
+  const mapScene = document.getElementById('mapScene');
+  const placeTag = document.getElementById('placeTag');
+  const zonePin = document.getElementById('zonePin');
+  const pinBadge = document.getElementById('pinBadge');
+  const pinLabel = document.getElementById('pinLabel');
+  const rainLayer = document.getElementById('rainLayer');
+  const zoneReadout = document.getElementById('zoneReadout');
+  const statTemp = document.getElementById('statTemp');
+  const statHumidity = document.getElementById('statHumidity');
+  const statCloud = document.getElementById('statCloud');
+  const advisoryBanner = document.getElementById('advisoryBanner');
+  const advisoryIcon = document.getElementById('advisoryIcon');
+  const advisoryText = document.getElementById('advisoryText');
+
+  function interpretWMO(code){
+    const rainCodes = [51,53,55,56,57,61,63,65,66,67,80,81,82,85,86];
+    const stormCodes = [95,96,99];
+    if(stormCodes.includes(code)) return {label:"Stormy", sceneClass:"stormy", raining:true};
+    if(rainCodes.includes(code)) return {label:"Rainy", sceneClass:"rainy", raining:true};
+    if([2,3,45,48].includes(code)) return {label:"Cloudy", sceneClass:"cloudy", raining:false};
+    return {label:"Sunny", sceneClass:"", raining:false};
+  }
+
+  function buildRaindrops(){
+    rainLayer.innerHTML = "";
+    for(let i=0;i<28;i++){
+      const d = document.createElement('div');
+      d.className = 'raindrop';
+      d.style.left = Math.random()*100 + "%";
+      d.style.animationDelay = (Math.random()*0.9) + "s";
+      d.style.animationDuration = (0.6 + Math.random()*0.5) + "s";
+      rainLayer.appendChild(d);
+    }
+  }
+  buildRaindrops();
+
+  async function geocode(query){
+    const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=1&language=en&format=json`;
+    const res = await fetch(url);
+    if(!res.ok) throw new Error("Location lookup failed");
+    const data = await res.json();
+    if(!data.results || !data.results.length) throw new Error("Location not found");
+    const r = data.results[0];
+    return {lat:r.latitude, lon:r.longitude, label: r.name + (r.admin1 ? ", " + r.admin1 : "")};
+  }
+
+  async function scan(){
+    const query = locationInput.value.trim() || "Puchong";
+    scanBtn.disabled = true;
+    loadingLine.textContent = "Scanning zone…";
+
+    try{
+      const loc = await geocode(query);
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}&current=temperature_2m,relative_humidity_2m,weather_code,cloud_cover&timezone=auto`;
+      const res = await fetch(url);
+      if(!res.ok) throw new Error("Weather service unavailable");
+      const data = await res.json();
+      const cur = data.current;
+      const wmo = interpretWMO(cur.weather_code);
+
+      SunScanState.humidity = cur.relative_humidity_2m;
+      SunScanState.cloudCover = cur.cloud_cover;
+      SunScanState.temp = cur.temperature_2m;
+
+      // NO-GO if raining, or humidity > 80%
+      const isNoGo = wmo.raining || cur.relative_humidity_2m > 80;
+      SunScanState.zone = isNoGo ? 'nogo' : 'go';
+
+      renderScene(wmo.sceneClass);
+      renderPin(isNoGo);
+      placeTag.textContent = `📍 ${loc.label}`;
+
+      zoneReadout.style.display = 'grid';
+      statTemp.textContent = cur.temperature_2m.toFixed(0) + "°C";
+      statHumidity.textContent = cur.relative_humidity_2m + "%";
+      statCloud.textContent = cur.cloud_cover + "%";
+
+      renderAdvisory(isNoGo, wmo, cur.relative_humidity_2m);
+
+      window.dispatchEvent(new CustomEvent('sunscan:scanned', {detail: SunScanState}));
+      loadingLine.textContent = `Scanned ${new Date().toLocaleTimeString()}`;
+    } catch(err){
+      loadingLine.textContent = `Couldn't scan that location (${err.message}). Try a nearby city name.`;
+    } finally {
+      scanBtn.disabled = false;
+    }
+  }
+
+  function renderScene(sceneClass){
+    mapScene.classList.remove('cloudy','rainy','stormy');
+    if(sceneClass) mapScene.classList.add(sceneClass);
+  }
+
+  function renderPin(isNoGo){
+    zonePin.style.display = 'flex';
+    pinBadge.classList.remove('go','nogo');
+    if(isNoGo){
+      pinBadge.classList.add('nogo');
+      pinBadge.textContent = "⚠️";
+      pinLabel.textContent = "NO-GO ZONE";
+    } else {
+      pinBadge.classList.add('go');
+      pinBadge.textContent = "☀️";
+      pinLabel.textContent = "GO ZONE";
+    }
+  }
+
+  function renderAdvisory(isNoGo, wmo, humidity){
+    advisoryBanner.style.display = 'flex';
+    advisoryBanner.classList.toggle('go', !isNoGo);
+    advisoryBanner.classList.toggle('nogo', isNoGo);
+    if(isNoGo){
+      advisoryIcon.textContent = "⚠️";
+      advisoryText.innerHTML = `<b>Do not start a batch today.</b> ${wmo.label} conditions with ${humidity}% humidity — the air is too damp, and your crops risk rotting before they finish drying.`;
+    } else {
+      advisoryIcon.textContent = "☀️";
+      advisoryText.innerHTML = `<b>Safe to start a batch.</b> ${wmo.label} conditions with manageable humidity (${humidity}%) — good drying and shipping conditions today.`;
+    }
+  }
+
+  scanBtn.addEventListener('click', scan);
+  locationInput.addEventListener('keydown', (e) => { if(e.key === 'Enter') scan(); });
+})();
+
+/* ============================================================
+   FEATURE 2 — DEHYDRATION COUNTDOWN WHEEL
+   ============================================================ */
+(function(){
+  const FRUITS = {
+    strawberry: {name:"Strawberry", emoji:"🍓", baseHours:3.5, tip:"Strawberries are mostly water — that's why they shrink so dramatically as they dry."},
+    banana:     {name:"Banana", emoji:"🍌", baseHours:2.5, tip:"Banana's natural sugars concentrate as water leaves, which is why dried banana tastes sweeter."},
+    ginger:     {name:"Ginger", emoji:"🫚", baseHours:2,   tip:"Ginger's fibrous texture lets moisture escape fast — it's naturally one of the quicker crops to dry."}
+  };
+
+  const tabs = document.querySelectorAll('.fruit-tab');
+  const wheelTime = document.getElementById('wheelTime');
+  const wheelCropLabel = document.getElementById('wheelCropLabel');
+  const wheelPct = document.getElementById('wheelPct');
+  const progressRing = document.getElementById('progressRing');
+  const startBtn = document.getElementById('startTimerBtn');
+  const resetBtn = document.getElementById('resetTimerBtn');
+  const baseTimeVal = document.getElementById('baseTimeVal');
+  const zoneAdjustVal = document.getElementById('zoneAdjustVal');
+  const adjustedTimeVal = document.getElementById('adjustedTimeVal');
+  const moistureEscapedVal = document.getElementById('moistureEscapedVal');
+  const wheelTip = document.getElementById('wheelTip');
+
+  const CIRCUMFERENCE = 2 * Math.PI * 104; // ≈ 653.45
+
+  let activeFruit = FRUITS.strawberry;
+  let humidityMultiplier = 1;
+  let timer = null;
+  let elapsedSeconds = 0;
+  let totalSeconds = activeFruit.baseHours * 3600;
+  let running = false;
+  const SIM_SPEED = 240; // 1 real second = 240 sim seconds (~4 min), full strawberry run ≈ 52s
+
+  function getAdjustedHours(){
+    return activeFruit.baseHours * humidityMultiplier;
+  }
+
+  function refreshStaticDisplay(){
+    wheelCropLabel.textContent = activeFruit.name;
+    baseTimeVal.textContent = activeFruit.baseHours + " hrs";
+    const adjusted = getAdjustedHours();
+    adjustedTimeVal.textContent = adjusted.toFixed(1) + " hrs";
+    wheelTip.textContent = activeFruit.tip;
+    if(!running){
+      wheelTime.textContent = adjusted.toFixed(1) + "h";
+      totalSeconds = adjusted * 3600;
+    }
+  }
+
+  function setHumidityAdjustment(humidity){
+    if(humidity === null || humidity === undefined){
+      humidityMultiplier = 1;
+      zoneAdjustVal.textContent = "No scan yet";
+    } else if(humidity > 80){
+      humidityMultiplier = 1.25;
+      zoneAdjustVal.textContent = `+25% (humid, ${humidity}%)`;
+    } else if(humidity > 65){
+      humidityMultiplier = 1.1;
+      zoneAdjustVal.textContent = `+10% (moderate, ${humidity}%)`;
+    } else {
+      humidityMultiplier = 1;
+      zoneAdjustVal.textContent = `None (dry, ${humidity}%)`;
+    }
+    refreshStaticDisplay();
+  }
+
+  window.addEventListener('sunscan:scanned', (e) => {
+    setHumidityAdjustment(e.detail.humidity);
+  });
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      activeFruit = FRUITS[tab.getAttribute('data-fruit')];
+      stopTimer();
+      refreshStaticDisplay();
+      updateRing(0);
+      wheelPct.textContent = "0% dried";
+      moistureEscapedVal.textContent = "0%";
+    });
+  });
+
+  function updateRing(fraction){
+    const offset = CIRCUMFERENCE * (1 - fraction);
+    progressRing.style.strokeDashoffset = offset;
+  }
+
+  function tick(){
+    elapsedSeconds += 1 * SIM_SPEED;
+    if(elapsedSeconds >= totalSeconds){
+      elapsedSeconds = totalSeconds;
+      stopTimer();
+    }
+    const frac = elapsedSeconds / totalSeconds;
+    updateRing(frac);
+    const remainingHours = (totalSeconds - elapsedSeconds) / 3600;
+    wheelTime.textContent = remainingHours <= 0 ? "Done!" : remainingHours.toFixed(1) + "h";
+    const pct = Math.round(frac*100);
+    wheelPct.textContent = pct + "% dried";
+    moistureEscapedVal.textContent = pct + "%";
+  }
+
+  function startTimer(){
+    if(running) return;
+    running = true;
+    totalSeconds = getAdjustedHours() * 3600;
+    startBtn.textContent = "❙❙ Pause";
+    timer = setInterval(tick, 1000);
+  }
+
+  function stopTimer(){
+    running = false;
+    clearInterval(timer);
+    startBtn.textContent = "▶ Start countdown";
+  }
+
+  function resetTimer(){
+    stopTimer();
+    elapsedSeconds = 0;
+    totalSeconds = getAdjustedHours() * 3600;
+    updateRing(0);
+    wheelTime.textContent = getAdjustedHours().toFixed(1) + "h";
+    wheelPct.textContent = "0% dried";
+    moistureEscapedVal.textContent = "0%";
+  }
+
+  startBtn.addEventListener('click', () => { running ? stopTimer() : startTimer(); });
+  resetBtn.addEventListener('click', resetTimer);
+
+  refreshStaticDisplay();
+  updateRing(0);
+})();
+
+/* ============================================================
+   FEATURE 3 — PREDICT-A-ROT SIMULATOR
+   ============================================================ */
+(function(){
+  const slider = document.getElementById('rotSlider');
+  const rotFruit = document.getElementById('rotFruit');
+  const mold1 = document.getElementById('mold1');
+  const mold2 = document.getElementById('mold2');
+  const mold3 = document.getElementById('mold3');
+  const rotBgTint = document.getElementById('rotBgTint');
+  const rotStatusTag = document.getElementById('rotStatusTag');
+  const rotPct = document.getElementById('rotPct');
+  const rotMsg = document.getElementById('rotMsg');
+
+  function update(){
+    const v = parseInt(slider.value, 10);
+
+    // background tint ramps from clear to red
+    const alpha = (v/100)*0.35;
+    rotBgTint.style.background = `rgba(217,74,56,${alpha})`;
+
+    // fruit appearance: saturate/darken as humidity rises
+    const brightness = 1 - (v/100)*0.35;
+    const saturate = 1 - (v/100)*0.5;
+    rotFruit.style.filter = `brightness(${brightness}) saturate(${saturate})`;
+
+    // mold monsters appear in stages
+    mold1.style.opacity = v > 35 ? Math.min(1, (v-35)/25) : 0;
+    mold2.style.opacity = v > 55 ? Math.min(1, (v-55)/25) : 0;
+    mold3.style.opacity = v > 75 ? Math.min(1, (v-75)/25) : 0;
+
+    let status, color, msg;
+    if(v < 20){
+      status = "FRESH"; color = "var(--yellow)";
+      msg = "Perfectly preserved. No moisture, nothing for mold to grow on.";
+    } else if(v < 45){
+      status = "STABLE"; color = "var(--yellow-soft)";
+      msg = "Still safe, but moisture is creeping up. This is why timing your batch matters.";
+    } else if(v < 70){
+      status = "AT RISK"; color = "var(--orange)";
+      msg = "Mold spores are finding a foothold. In real conditions, this is exactly when rot begins.";
+    } else if(v < 90){
+      status = "ROTTING"; color = "var(--red)";
+      msg = "Mold is spreading fast. Without the dehydrator's heat and airflow, this batch would be lost.";
+    } else {
+      status = "SPOILED"; color = "var(--red-deep)";
+      msg = "Total spoilage. This is the exact failure your solar dehydrator is built to prevent.";
+    }
+    rotStatusTag.textContent = status;
+    rotPct.textContent = v + "% humidity exposure";
+    rotPct.style.color = color;
+    rotMsg.textContent = msg;
+  }
+
+  slider.addEventListener('input', update);
+  update();
+})();
+
+/* ============================================================
+   FEATURE 4 — LIVE AIRFLOW GAUGE
+   ============================================================ */
+(function(){
+  const fanBladeGroup = document.getElementById('fanBladeGroup');
+  const fanSpeedBig = document.getElementById('fanSpeedBig');
+  const fanPctLabel = document.getElementById('fanPctLabel');
+  const fanBarFill = document.getElementById('fanBarFill');
+  const fanNote = document.getElementById('fanNote');
+
+  let rotation = 0;
+  let currentSpeed = 0; // degrees per frame
+  let rafId = null;
+
+  function spin(){
+    rotation += currentSpeed;
+    fanBladeGroup.setAttribute('transform', `rotate(${rotation} 100 100)`);
+    rafId = requestAnimationFrame(spin);
+  }
+  spin();
+
+  function setFanSpeed(humidity){
+    let pct, label, speed, note;
+    if(humidity === null || humidity === undefined){
+      pct = 0; label = "Standby"; speed = 0;
+      note = "Run a Sun-Scan above to see live fan speed react to humidity.";
+    } else if(humidity > 80){
+      pct = 95; label = "Max speed"; speed = 9;
+      note = "Humidity is high, so the fan is working hard to clear the damp boundary layer out of the box and stop mold before it starts.";
+    } else if(humidity > 65){
+      pct = 65; label = "Medium speed"; speed = 5;
+      note = "Moderate humidity — the fan is running at a steady pace to keep air moving and prevent moisture build-up.";
+    } else if(humidity > 45){
+      pct = 35; label = "Low speed"; speed = 2.5;
+      note = "Air is fairly dry already. The fan just needs a light touch to keep circulation going.";
+    } else {
+      pct = 15; label = "Idle"; speed = 1;
+      note = "Very dry air. The fan barely needs to run — your dehydrator is doing most of the work through heat alone.";
+    }
+    fanSpeedBig.textContent = label;
+    fanPctLabel.textContent = pct + "%";
+    fanBarFill.style.width = pct + "%";
+    fanNote.textContent = note;
+    currentSpeed = speed;
+  }
+
+  window.addEventListener('sunscan:scanned', (e) => {
+    setFanSpeed(e.detail.humidity);
+  });
+
+  setFanSpeed(null);
+})();
+</script>
+</body>
+</html>
